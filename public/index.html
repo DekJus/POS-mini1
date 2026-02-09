@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS Minimarket - Sistem Penjualan</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <!-- SIDEBAR NAVIGATION -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="fas fa-store"></i>
+          <span>MiniMart<strong>POS</strong></span>
+        </div>
+      </div>
+      <ul class="nav-menu">
+        <li class="nav-item active" data-page="kasir">
+          <a href="#"
+            ><i class="fas fa-cash-register"></i><span>Kasir POS</span></a
+          >
+        </li>
+        <li class="nav-item" data-page="dashboard">
+          <a href="#"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+        </li>
+        <li class="nav-item" data-page="produk">
+          <a href="#"><i class="fas fa-box"></i><span>Produk</span></a>
+        </li>
+        <li class="nav-item" data-page="transaksi">
+          <a href="#"><i class="fas fa-receipt"></i><span>Transaksi</span></a>
+        </li>
+        <li class="nav-item" data-page="laporan">
+          <a href="#"><i class="fas fa-chart-bar"></i><span>Laporan</span></a>
+        </li>
+        <li class="nav-item" data-page="pelanggan">
+          <a href="#"><i class="fas fa-users"></i><span>Pelanggan</span></a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <i class="fas fa-user-circle"></i>
+          <div>
+            <span class="user-name" id="currentUserName">Administrator</span>
+            <span class="user-role" id="currentUserRole">Admin</span>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="mainContent">
+      <!-- Toggle sidebar button -->
+      <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <!-- ==================== KASIR PAGE ==================== -->
+      <div class="page active" id="page-kasir">
+        <div class="kasir-layout">
+          <!-- LEFT: Product Search & Grid -->
+          <div class="kasir-products">
+            <div class="search-bar">
+              <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input
+                  type="text"
+                  id="searchProduk"
+                  placeholder="Scan barcode atau cari produk..."
+                  autofocus
+                />
+              </div>
+              <div class="kategori-filter">
+                <select id="filterKategori">
+                  <option value="">Semua Kategori</option>
+                </select>
+              </div>
+            </div>
+            <div class="product-grid" id="productGrid">
+              <!-- Products loaded dynamically -->
+            </div>
+          </div>
+
+          <!-- RIGHT: Cart -->
+          <div class="kasir-cart">
+            <div class="cart-header">
+              <h3><i class="fas fa-shopping-cart"></i> Keranjang Belanja</h3>
+              <button
+                class="btn btn-danger btn-sm"
+                id="btnClearCart"
+                title="Kosongkan keranjang"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+            <div class="cart-items" id="cartItems">
+              <div class="cart-empty">
+                <i class="fas fa-shopping-basket"></i>
+                <p>Keranjang masih kosong</p>
+                <small>Scan barcode atau klik produk</small>
+              </div>
+            </div>
+            <div class="cart-summary">
+              <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="cartSubtotal">Rp 0</span>
+              </div>
+              <div class="summary-row discount-row">
+                <span>
+                  Diskon
+                  <input
+                    type="number"
+                    id="discountPercent"
+                    value="0"
+                    min="0"
+                    max="100"
+                    class="discount-input"
+                  />
+                  %
+                </span>
+                <span id="cartDiscount">- Rp 0</span>
+              </div>
+              <div class="summary-row total-row">
+                <span>TOTAL</span>
+                <span id="cartTotal">Rp 0</span>
+              </div>
+              <div class="payment-section">
+                <div class="payment-method">
+                  <label>Metode Bayar:</label>
+                  <div class="method-buttons">
+                    <button class="method-btn active" data-method="tunai">
+                      <i class="fas fa-money-bill-wave"></i> Tunai
+                    </button>
+                    <button class="method-btn" data-method="debit">
+                      <i class="fas fa-credit-card"></i> Debit
+                    </button>
+                    <button class="method-btn" data-method="qris">
+                      <i class="fas fa-qrcode"></i> QRIS
+                    </button>
+                    <button class="method-btn" data-method="ewallet">
+                      <i class="fas fa-mobile-alt"></i> E-Wallet
+                    </button>
+                  </div>
+                </div>
+                <div class="payment-input" id="paymentInputSection">
+                  <label>Jumlah Bayar:</label>
+                  <input
+                    type="number"
+                    id="paymentAmount"
+                    placeholder="Masukkan jumlah bayar"
+                    class="payment-amount-input"
+                  />
+                  <div
+                    class="kembalian-display"
+                    id="kembalianDisplay"
+                    style="display: none"
+                  >
+                    <span>Kembalian: </span>
+                    <strong id="kembalianAmount">Rp 0</strong>
+                  </div>
+                </div>
+                <div class="quick-pay-buttons" id="quickPayButtons">
+                  <!-- Quick pay buttons dynamically added -->
+                </div>
+                <button class="btn btn-success btn-block btn-pay" id="btnPay">
+                  <i class="fas fa-check-circle"></i> BAYAR
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DASHBOARD PAGE ==================== -->
+      <div class="page" id="page-dashboard">
+        <div class="page-header">
+          <h2><i class="fas fa-chart-pie"></i> Dashboard</h2>
+        </div>
+        <div class="stats-grid" id="statsGrid">
+          <!-- Stats cards dynamically loaded -->
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3><i class="fas fa-chart-line"></i> Penjualan 7 Hari Terakhir</h3>
+            <div class="chart-container" id="chartPenjualanHarian"></div>
+          </div>
+          <div class="chart-card">
+            <h3><i class="fas fa-trophy"></i> Top 10 Produk Terlaris</h3>
+            <div class="chart-container" id="chartProdukTerlaris"></div>
+          </div>
+          <div class="chart-card">
+            <h3><i class="fas fa-tags"></i> Penjualan Per Kategori</h3>
+            <div class="chart-container" id="chartKategori"></div>
+          </div>
+          <div class="chart-card">
+            <h3><i class="fas fa-wallet"></i> Metode Pembayaran</h3>
+            <div class="chart-container" id="chartMetodeBayar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PRODUK PAGE ==================== -->
+      <div class="page" id="page-produk">
+        <div class="page-header">
+          <h2><i class="fas fa-box"></i> Manajemen Produk</h2>
+          <div class="page-actions">
+            <button class="btn btn-primary" id="btnTambahProduk">
+              <i class="fas fa-plus"></i> Tambah Produk
+            </button>
+            <button class="btn btn-warning" id="btnStokRendah">
+              <i class="fas fa-exclamation-triangle"></i> Stok Rendah
+            </button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input
+            type="text"
+            id="searchProdukPage"
+            placeholder="Cari produk..."
+            class="filter-input"
+          />
+          <select id="filterKategoriPage" class="filter-select">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="produkTable">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Barcode</th>
+                <th>Nama Produk</th>
+                <th>Kategori</th>
+                <th>Harga Beli</th>
+                <th>Harga Jual</th>
+                <th>Stok</th>
+                <th>Satuan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="produkTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="produkPagination"></div>
+      </div>
+
+      <!-- ==================== TRANSAKSI PAGE ==================== -->
+      <div class="page" id="page-transaksi">
+        <div class="page-header">
+          <h2><i class="fas fa-receipt"></i> Riwayat Transaksi</h2>
+        </div>
+        <div class="filter-bar">
+          <input
+            type="text"
+            id="searchTransaksi"
+            placeholder="Cari no. invoice..."
+            class="filter-input"
+          />
+          <input type="date" id="filterDari" class="filter-input" />
+          <input type="date" id="filterSampai" class="filter-input" />
+          <select id="filterStatus" class="filter-select">
+            <option value="">Semua Status</option>
+            <option value="selesai">Selesai</option>
+            <option value="batal">Batal</option>
+          </select>
+          <button class="btn btn-primary" id="btnFilterTransaksi">
+            <i class="fas fa-search"></i> Filter
+          </button>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="transaksiTable">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>No. Invoice</th>
+                <th>Tanggal</th>
+                <th>Kasir</th>
+                <th>Total</th>
+                <th>Metode</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="transaksiTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="transaksiPagination"></div>
+      </div>
+
+      <!-- ==================== LAPORAN PAGE ==================== -->
+      <div class="page" id="page-laporan">
+        <div class="page-header">
+          <h2><i class="fas fa-chart-bar"></i> Laporan Penjualan</h2>
+        </div>
+        <div class="filter-bar">
+          <input type="date" id="laporanDari" class="filter-input" />
+          <input type="date" id="laporanSampai" class="filter-input" />
+          <button class="btn btn-primary" id="btnFilterLaporan">
+            <i class="fas fa-search"></i> Generate Laporan
+          </button>
+        </div>
+        <div class="laporan-summary" id="laporanSummary"></div>
+        <div class="laporan-detail">
+          <h3>Detail Penjualan Per Produk</h3>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Produk</th>
+                  <th>Qty Terjual</th>
+                  <th>Total Penjualan</th>
+                  <th>Laba Kotor</th>
+                </tr>
+              </thead>
+              <tbody id="laporanProdukBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PELANGGAN PAGE ==================== -->
+      <div class="page" id="page-pelanggan">
+        <div class="page-header">
+          <h2><i class="fas fa-users"></i> Data Pelanggan (Member)</h2>
+          <button class="btn btn-primary" id="btnTambahPelanggan">
+            <i class="fas fa-plus"></i> Tambah Member
+          </button>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kode Member</th>
+                <th>Nama</th>
+                <th>Telepon</th>
+                <th>Alamat</th>
+                <th>Poin</th>
+              </tr>
+            </thead>
+            <tbody id="pelangganTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- MODAL: Product Detail / Edit -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal" id="modalProduk">
+        <div class="modal-header">
+          <h3 id="modalTitle">Tambah Produk</h3>
+          <button class="modal-close" id="modalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="formProduk">
+            <input type="hidden" id="produkId" />
+            <div class="form-row">
+              <div class="form-group">
+                <label>Barcode</label>
+                <input
+                  type="text"
+                  id="inputBarcode"
+                  placeholder="Scan atau masukkan barcode"
+                />
+              </div>
+              <div class="form-group">
+                <label>Nama Produk *</label>
+                <input
+                  type="text"
+                  id="inputNamaProduk"
+                  required
+                  placeholder="Nama produk"
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Kategori</label>
+                <select id="inputKategori"></select>
+              </div>
+              <div class="form-group">
+                <label>Satuan</label>
+                <input
+                  type="text"
+                  id="inputSatuan"
+                  value="pcs"
+                  placeholder="pcs, botol, kg..."
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Harga Beli</label>
+                <input
+                  type="number"
+                  id="inputHargaBeli"
+                  placeholder="0"
+                  min="0"
+                />
+              </div>
+              <div class="form-group">
+                <label>Harga Jual *</label>
+                <input
+                  type="number"
+                  id="inputHargaJual"
+                  required
+                  placeholder="0"
+                  min="0"
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Stok</label>
+                <input type="number" id="inputStok" placeholder="0" min="0" />
+              </div>
+              <div class="form-group">
+                <label>Stok Minimum</label>
+                <input type="number" id="inputStokMin" value="5" min="0" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="btnCancelProduk"
+              >
+                Batal
+              </button>
+              <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Tambah Pelanggan -->
+    <div class="modal-overlay" id="modalPelangganOverlay">
+      <div class="modal" id="modalPelanggan">
+        <div class="modal-header">
+          <h3>Tambah Pelanggan (Member)</h3>
+          <button class="modal-close" id="modalPelangganClose">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="formPelanggan">
+            <div class="form-group">
+              <label>Kode Member *</label>
+              <input
+                type="text"
+                id="inputKodeMember"
+                required
+                placeholder="MBR006"
+              />
+            </div>
+            <div class="form-group">
+              <label>Nama *</label>
+              <input
+                type="text"
+                id="inputNamaPelanggan"
+                required
+                placeholder="Nama pelanggan"
+              />
+            </div>
+            <div class="form-group">
+              <label>Telepon</label>
+              <input
+                type="text"
+                id="inputTeleponPelanggan"
+                placeholder="08xxxxxxxxxx"
+              />
+            </div>
+            <div class="form-group">
+              <label>Alamat</label>
+              <textarea
+                id="inputAlamatPelanggan"
+                placeholder="Alamat lengkap"
+              ></textarea>
+            </div>
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="btnCancelPelanggan"
+              >
+                Batal
+              </button>
+              <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Invoice / Receipt -->
+    <div class="modal-overlay" id="modalReceiptOverlay">
+      <div class="modal modal-receipt" id="modalReceipt">
+        <div class="modal-header">
+          <h3><i class="fas fa-receipt"></i> Struk Pembayaran</h3>
+          <button class="modal-close" id="modalReceiptClose">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="receipt" id="receiptContent">
+            <!-- Receipt content dynamically loaded -->
+          </div>
+          <div class="form-actions" style="margin-top: 15px">
+            <button class="btn btn-primary" id="btnPrintReceipt">
+              <i class="fas fa-print"></i> Cetak Struk
+            </button>
+            <button class="btn btn-secondary" id="btnNewTransaction">
+              Transaksi Baru
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Transaksi Detail -->
+    <div class="modal-overlay" id="modalTransaksiDetailOverlay">
+      <div class="modal modal-lg" id="modalTransaksiDetail">
+        <div class="modal-header">
+          <h3><i class="fas fa-file-invoice"></i> Detail Transaksi</h3>
+          <button class="modal-close" id="modalTransaksiDetailClose">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body" id="transaksiDetailContent">
+          <!-- Detail loaded dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
